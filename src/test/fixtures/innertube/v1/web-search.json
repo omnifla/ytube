@@ -1,0 +1,13 @@
+{
+  "contents": {
+    "twoColumnSearchResultsRenderer": {
+      "primaryContents": { "sectionListRenderer": { "contents": [
+        { "itemSectionRenderer": { "contents": [
+          { "videoRenderer": { "videoId": "fixture_video_web", "title": { "runs": [{ "text": "Fixture video" }] }, "thumbnail": { "thumbnails": [{ "url": "https://i.ytimg.com/vi/fixture_video_web/default.jpg", "width": 120, "height": 90 }] } } },
+          { "channelRenderer": { "channelId": "UC_fixture_channel", "title": { "simpleText": "Fixture channel" }, "navigationEndpoint": { "commandMetadata": { "webCommandMetadata": { "url": "/@fixture-channel" } } } } }
+        ] } },
+        { "continuationItemRenderer": { "continuationEndpoint": { "continuationCommand": { "token": "FIXTURE_CONTINUATION" } } } }
+      ] } }
+    }
+  }
+}

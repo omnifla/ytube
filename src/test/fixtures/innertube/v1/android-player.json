@@ -1,0 +1,4 @@
+{
+  "videoDetails": { "videoId": "fixture_android_video", "title": "Fixture player response", "author": "Fixture channel", "lengthSeconds": "201", "viewCount": "12345", "isLiveContent": false, "thumbnail": { "thumbnails": [{ "url": "https://i.ytimg.com/vi/fixture_android_video/default.jpg", "width": 120, "height": 90 }] } },
+  "microformat": { "playerMicroformatRenderer": { "publishDate": "2024-01-01", "uploadDate": "2024-01-01", "category": "Education" } }
+}
