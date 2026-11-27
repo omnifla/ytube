@@ -1,7 +1,7 @@
 {
   "name": "ytube",
   "version": "0.1.0",
-  "description": "Unofficial YouTube InnerTube client for Bun",
+  "description": "Unofficial YouTube InnerTube client",
   "keywords": [
     "client",
     "reverse-engineering",
