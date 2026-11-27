@@ -1,0 +1,11 @@
+node_modules
+.env
+dist
+docs/.vitepress/cache
+CLAUDE.md
+src/_chat/
+.DS_Store
+.cloudflare
+.wrangler
+scripts
+docs/src/types

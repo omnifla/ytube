@@ -1,0 +1,16 @@
+{
+  "scripts": {
+    "dev": "npm run types && vitepress dev",
+    "build": "npm run types && vitepress build",
+    "preview": "vitepress preview",
+    "deploy": "npm run build && wrangler pages deploy .vitepress/dist --project-name=emusks",
+    "types": "npm --prefix ../src run docs:types"
+  },
+  "dependencies": {
+    "vitepress-plugin-llms": "^1.15.0"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4",
+    "vue": "^3.5.46"
+  }
+}
