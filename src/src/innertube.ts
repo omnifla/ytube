@@ -129,7 +129,7 @@ export default class Innertube {
       throw transportError("YouTube bootstrap", "/", cause, requestSignal);
     }
     if (!response.ok) {
-      throw new InnertubeError(`YouTube bootstrap failed (${response.status})`, response.status, "/");
+      throw new InnertubeError(`YouTube bootstrap failed (${response.status})`, response.status, "/", null);
     }
     const config = extractYtcfg(html);
     if (typeof config.INNERTUBE_API_KEY === "string") this.apiKey = config.INNERTUBE_API_KEY;
@@ -139,7 +139,7 @@ export default class Innertube {
       this.contextData = config.INNERTUBE_CONTEXT as Record<string, unknown>;
     }
     if (typeof config.VISITOR_DATA === "string") this.visitorData = config.VISITOR_DATA;
-    if (!this.apiKey) throw new InnertubeError("YouTube did not expose INNERTUBE_API_KEY in its bootstrap config", response.status, "/");
+    if (!this.apiKey) throw new InnertubeError("YouTube did not expose INNERTUBE_API_KEY in its bootstrap config", response.status, "/", null);
   }
 
   async request<T = unknown>(endpoint: string, payload: Record<string, unknown> = {}, options: RequestOptions = {}): Promise<T> {
@@ -185,13 +185,25 @@ export default class Innertube {
       if (!text.trim()) throw new SyntaxError("Empty response body");
       data = JSON.parse(text);
     } catch (cause) {
-      throw new InnertubeError(`InnerTube ${endpoint} returned invalid JSON`, response.status, endpoint);
+      throw new InnertubeError(`InnerTube ${endpoint} returned invalid JSON`, response.status, endpoint, null);
     }
     if (!response.ok || data?.error || data?.playabilityStatus?.status === "ERROR") {
-      throw new InnertubeError(`InnerTube ${endpoint} failed (${response.status})`, response.status, endpoint);
+      throw new InnertubeError(`InnerTube ${endpoint} failed (${response.status})`, response.status, endpoint, safeErrorResponse(data));
     }
     return data as T;
   }
+}
+
+function safeErrorResponse(data: unknown): unknown {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return data;
+  const copy = { ...(data as Record<string, unknown>) };
+  const error = copy.error;
+  if (error && typeof error === "object" && !Array.isArray(error)) {
+    const safeError = { ...(error as Record<string, unknown>) };
+    delete safeError.message;
+    copy.error = safeError;
+  }
+  return copy;
 }
 
 function combineSignals(signal: AbortSignal | undefined, timeout: number): AbortSignal {

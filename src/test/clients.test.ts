@@ -87,7 +87,7 @@ describe("authentication and session safety", () => {
     catch (error) {
       expect(error).toBeInstanceOf(InnertubeError);
       expect(String(error)).not.toContain(secret);
-      expect((error as InnertubeError).response).toBeNull();
+      expect((error as InnertubeError).response).toEqual({ error: {} });
     }
 
     const transport = new Innertube({ apiKey: "k", fetch: (async () => { throw new Error(`fetch failed: ${secret}`); }) as any });
