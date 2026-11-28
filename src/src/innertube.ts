@@ -129,7 +129,7 @@ export default class Innertube {
       throw transportError("YouTube bootstrap", "/", cause, requestSignal);
     }
     if (!response.ok) {
-      throw new InnertubeError(`YouTube bootstrap failed (${response.status})`, response.status, "/");
+      throw new InnertubeError(`YouTube bootstrap failed (${response.status})`, response.status, "/", null);
     }
     const config = extractYtcfg(html);
     if (typeof config.INNERTUBE_API_KEY === "string") this.apiKey = config.INNERTUBE_API_KEY;
@@ -139,7 +139,7 @@ export default class Innertube {
       this.contextData = config.INNERTUBE_CONTEXT as Record<string, unknown>;
     }
     if (typeof config.VISITOR_DATA === "string") this.visitorData = config.VISITOR_DATA;
-    if (!this.apiKey) throw new InnertubeError("YouTube did not expose INNERTUBE_API_KEY in its bootstrap config", response.status, "/");
+    if (!this.apiKey) throw new InnertubeError("YouTube did not expose INNERTUBE_API_KEY in its bootstrap config", response.status, "/", null);
   }
 
   async request<T = unknown>(endpoint: string, payload: Record<string, unknown> = {}, options: RequestOptions = {}): Promise<T> {
@@ -185,13 +185,30 @@ export default class Innertube {
       if (!text.trim()) throw new SyntaxError("Empty response body");
       data = JSON.parse(text);
     } catch (cause) {
-      throw new InnertubeError(`InnerTube ${endpoint} returned invalid JSON`, response.status, endpoint);
+      throw new InnertubeError(`InnerTube ${endpoint} returned invalid JSON`, response.status, endpoint, null);
     }
     if (!response.ok || data?.error || data?.playabilityStatus?.status === "ERROR") {
-      throw new InnertubeError(`InnerTube ${endpoint} failed (${response.status})`, response.status, endpoint);
+      throw new InnertubeError(`InnerTube ${endpoint} failed (${response.status})`, response.status, endpoint, safeErrorResponse(data, [this.cookie, this.apiKey, authorization]));
     }
     return data as T;
   }
+}
+
+function safeErrorResponse(data: unknown, secrets: Array<string | undefined>): unknown {
+  const sensitiveValues = secrets.filter((value): value is string => Boolean(value));
+  const redact = (value: unknown): unknown => {
+    if (typeof value === "string") {
+      return sensitiveValues.reduce((safe, secret) => safe.split(secret).join("[redacted]"), value);
+    }
+    if (Array.isArray(value)) return value.map(redact);
+    if (!value || typeof value !== "object") return value;
+    return Object.fromEntries(Object.entries(value).flatMap(([key, nested]) => {
+      if (/^(message|reason|description|authorization|cookie|api[-_]?key|access[-_]?token|refresh[-_]?token|visitor[-_]?data)$/i.test(key)) return [];
+      if (/^error$/i.test(key) && typeof nested === "string") return [[key, "[redacted]"]];
+      return [[key, redact(nested)]];
+    }));
+  };
+  return redact(data);
 }
 
 function combineSignals(signal: AbortSignal | undefined, timeout: number): AbortSignal {
