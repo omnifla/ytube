@@ -1,1 +1,2 @@
-export interface AccountHelper { get(): Promise<any>; settings(): Promise<any>; }
+import type { RawResponse } from "../models.js";
+export interface AccountHelper { get(): Promise<RawResponse>; settings(): Promise<RawResponse>; }

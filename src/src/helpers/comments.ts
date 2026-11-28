@@ -2,9 +2,7 @@ import { parseComments } from "../parsers/comments.ts";
 import { requestContinuation } from "./continuation.ts";
 
 export async function get(videoId: string, options: Record<string, unknown> = {}) {
-  if (!videoId) throw new TypeError("videoId is required");
-  const next = await this.innertube.request("next", { videoId, ...options });
-  return parseComments(next);
+  return parseComments(await getRaw.call(this, videoId, options));
 }
 export async function getRaw(videoId: string, options: Record<string, unknown> = {}) {
   if (!videoId) throw new TypeError("videoId is required");

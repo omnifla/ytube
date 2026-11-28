@@ -1,0 +1,39 @@
+{
+  "capture": {
+    "source": "live public next response, 2026-11-27",
+    "videoId": "REDACTED",
+    "sanitization": "Removed comment text, author data, tracking values, IDs, and continuation token values. Structure and renderer counts are retained.",
+    "experimental": true
+  },
+  "response": {
+    "onResponseReceivedEndpoints": [
+      {
+        "reloadContinuationItemsCommand": {
+          "continuationItems": [
+            { "commentsHeaderRenderer": { "countText": { "simpleText": "COUNT_REDACTED" } } },
+            {
+              "commentThreadRenderer": {
+                "commentViewModel": {
+                  "commentViewModel": {
+                    "commentKey": "ENTITY_KEY_REDACTED",
+                    "sharedKey": "SHARED_KEY_REDACTED",
+                    "commentId": "COMMENT_ID_REDACTED"
+                  }
+                },
+                "replies": { "commentRepliesRenderer": { "contents": [] } }
+              }
+            },
+            { "continuationItemRenderer": { "continuationEndpoint": { "continuationCommand": { "token": "CONTINUATION_REDACTED" } } } }
+          ]
+        }
+      }
+    ],
+    "frameworkUpdates": {
+      "entityBatchUpdate": {
+        "mutations": [
+          { "entityKey": "ENTITY_KEY_REDACTED", "payload": { "commentEntityPayload": { "properties": { "commentId": "COMMENT_ID_REDACTED", "content": { "content": "COMMENT_TEXT_REDACTED" }, "publishedTime": "TIME_REDACTED", "replyLevel": 0 }, "author": { "displayName": "AUTHOR_REDACTED", "channelId": "CHANNEL_ID_REDACTED" }, "toolbar": { "likeCountNotliked": "COUNT_REDACTED", "replyCount": "0" } } } }
+        ]
+      }
+    }
+  }
+}
