@@ -1,2 +1,2 @@
 import type { Video } from "../models.js";
-export interface VideosHelper { get(videoId: string, options?: Record<string, unknown>): Promise<Video>; getRaw(videoId: string, options?: Record<string, unknown>): Promise<any>; next(videoId: string, options?: Record<string, unknown>): Promise<any>; }
+export interface VideosHelper { get(videoId: string, options?: Record<string, unknown>): Promise<Video>; getRaw(videoId: string, options?: Record<string, unknown>): Promise<any>; getByClient(videoId: string, clients: (string | Record<string, unknown>)[], options?: Record<string, unknown>): Promise<Record<string, any>>; next(videoId: string, options?: Record<string, unknown>): Promise<any>; }

@@ -3,6 +3,7 @@
   "fixtures": [
     { "id": "web-search", "endpoint": "search", "client": "WEB", "clientVersion": "2.20261120.01.00", "capturedAt": "2026-11-27", "response": "web-search.json" },
     { "id": "web-remix-search", "endpoint": "search", "client": "WEB_REMIX", "clientVersion": "1.20261124.13.00", "capturedAt": "2026-11-27", "response": "web-remix-search.json" },
-    { "id": "android-player", "endpoint": "player", "client": "ANDROID", "clientVersion": "20.10.38", "capturedAt": "2026-11-27", "response": "android-player.json" }
+    { "id": "android-player", "endpoint": "player", "client": "ANDROID", "clientVersion": "20.10.38", "capturedAt": "2026-11-27", "response": "android-player.json" },
+    { "id": "web-player", "endpoint": "player", "client": "WEB", "clientVersion": "2.20261120.01.00", "capturedAt": "2026-11-27", "response": "web-player.json" }
   ]
 }
