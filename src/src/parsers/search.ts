@@ -22,7 +22,7 @@ export function parseSearch(data: any): { items: SearchResult[]; continuation: s
       if (Array.isArray(value)) value.forEach(visit); else visit(value);
     }
   };
-  contents.forEach(visit);
+  if (Array.isArray(contents)) contents.forEach(visit);
   return { items, continuation, raw: data };
 }
 function runs(value: any): string | undefined { return value?.simpleText ?? value?.runs?.map((r: any) => r.text).join(""); }

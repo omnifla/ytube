@@ -1,14 +1,30 @@
 import { describe, expect, test } from "bun:test";
-import { readFile } from "node:fs/promises";
 import { parseComments } from "../src/parsers/comments.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+const fixtureDir = join(import.meta.dir, "fixtures", "innertube", "v1");
 
 describe("experimental comments response parsing", () => {
-  test("parses sanitized live entity-backed comment and continuation", async () => {
-    const fixture = JSON.parse(await readFile(new URL("./fixtures/innertube/v1/comments-live-sanitized.json", import.meta.url), "utf8"));
+  test("parses sanitized live entity-backed comment and continuation", () => {
+    const fixture = JSON.parse(readFileSync(join(fixtureDir, "comments-live-sanitized.json"), "utf8"));
+    const manifest = JSON.parse(readFileSync(join(fixtureDir, "manifest.json"), "utf8"));
+    expect(manifest.fixtures.find((entry: any) => entry.id === "web-comments")).toMatchObject({ endpoint: "next", response: "comments-live-sanitized.json" });
     const result = parseComments(fixture.response);
     expect(result.items).toHaveLength(1);
     expect(result.items[0]).toMatchObject({ text: "COMMENT_TEXT_REDACTED", author: "AUTHOR_REDACTED", isReply: false });
     expect(result.continuation).toBe("CONTINUATION_REDACTED");
+  });
+
+  test("keeps missing comment fields undefined and reply defaults stable", () => {
+    const result = parseComments({ onResponseReceivedEndpoints: [{ appendContinuationItemsAction: { continuationItems: [
+      { commentViewModel: { commentId: "comment-without-entity" } }
+    ] } }] });
+    expect(result.continuation).toBeNull();
+    expect(result.items[0]).toMatchObject({ id: "comment-without-entity", isReply: false, repliesContinuation: null });
+    for (const field of ["text", "author", "authorChannelId", "publishedTime", "likes", "replyCount"]) {
+      expect(result.items[0]).toHaveProperty(field, undefined);
+    }
   });
 
   test("represents empty and ended comment pages without a continuation", () => {

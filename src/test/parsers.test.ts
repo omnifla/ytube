@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { parseSearch } from "../src/parsers/search.ts";
 import { parseVideo } from "../src/parsers/video.ts";
 import { parseMusicSearch } from "../src/parsers/music.ts";
+import { parseChannel } from "../src/parsers/channel.ts";
 
 const fixtureDir = join(import.meta.dir, "fixtures", "innertube", "v1");
 const manifest = JSON.parse(readFileSync(join(fixtureDir, "manifest.json"), "utf8").replace(/^\uFEFF/, ""));
@@ -62,6 +63,42 @@ describe("response parsers", () => {
     expect(parsed.viewCount).toBe(900);
   });
 
+  test("keeps zero video counts and leaves omitted or invalid numeric metadata undefined", () => {
+    expect(parseVideo({ videoDetails: { videoId: "zero", lengthSeconds: "0", viewCount: 0 } }))
+      .toMatchObject({ id: "zero", lengthSeconds: 0, viewCount: 0 });
+    const parsed = parseVideo({ videoDetails: { lengthSeconds: "not-a-number", viewCount: "Infinity" } });
+    expect(parsed).toHaveProperty("lengthSeconds", undefined);
+    expect(parsed).toHaveProperty("viewCount", undefined);
+    expect(parsed).toHaveProperty("author", undefined);
+    expect(parsed).toHaveProperty("publishDate", undefined);
+    expect(parseVideo({ videoDetails: { lengthSeconds: "-1", viewCount: null } }).lengthSeconds).toBeUndefined();
+  });
+
+  test("returns an empty search page for empty, absent, or non-array renderer contents", () => {
+    for (const data of [{}, { contents: { sectionListRenderer: { contents: [] } } }, { contents: { sectionListRenderer: { contents: {} } } }]) {
+      expect(parseSearch(data)).toMatchObject({ items: [], continuation: null });
+    }
+  });
+
+  test("parses mixed search renderers and preserves undefined optional fields", () => {
+    const parsed = parseSearch({ contents: { sectionListRenderer: { contents: [
+      { itemSectionRenderer: { contents: [
+        { videoRenderer: { videoId: "v", title: { simpleText: "Video" } } },
+        { channelRenderer: { channelId: "c", title: { runs: [{ text: "Channel" }] } } },
+        { playlistRenderer: { playlistId: "p", title: { simpleText: "Playlist" } } },
+        { shelfRenderer: { contents: [{ videoRenderer: {} }] } }
+      ] } },
+      { continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token: "next" } } } }
+    ] } } });
+    expect(parsed.items.map(item => item.type)).toEqual(["video", "channel", "playlist", "video"]);
+    expect(parsed.items[0]).toMatchObject({ id: "v", title: "Video", url: "/watch?v=v" });
+    expect(parsed.items[1]).toMatchObject({ id: "c", title: "Channel" });
+    expect(parsed.items[2]).toMatchObject({ id: "p", title: "Playlist" });
+    expect(parsed.items[3]).toHaveProperty("id", undefined);
+    expect(parsed.items[3]).toHaveProperty("title", undefined);
+    expect(parsed.continuation).toBe("next");
+  });
+
   test("parses the versioned WEB search capture and reports missing renderer paths", () => {
     const metadata = manifest.fixtures.find((entry: any) => entry.id === "web-search");
     expect(metadata).toMatchObject({ endpoint: "search", client: "WEB", clientVersion: "2.20261120.01.00", capturedAt: "2026-11-27" });
@@ -72,6 +109,16 @@ describe("response parsers", () => {
     ]);
     expect(parsed.continuation).toBe("FIXTURE_CONTINUATION");
     expect(parsed.items).toHaveLength(2); // Clear signal if the expected search renderer path moves.
+  });
+
+  test("parses the sanitized WEB channel capture and keeps absent metadata undefined", () => {
+    const metadata = manifest.fixtures.find((entry: any) => entry.id === "web-channel");
+    expect(metadata).toMatchObject({ endpoint: "browse", client: "WEB" });
+    const parsed = parseChannel(fixture(metadata.response).response);
+    expect(parsed).toMatchObject({ id: "CHANNEL_ID_REDACTED", title: "CHANNEL_TITLE_REDACTED", description: "CHANNEL_DESCRIPTION_REDACTED", vanityUrl: "/@CHANNEL_REDACTED" });
+    expect(parsed.tabs).toHaveLength(2);
+    expect(parseChannel({}).title).toBeUndefined();
+    expect(parseChannel({})).toHaveProperty("description", undefined);
   });
 
   test("parses WEB_REMIX music renderer paths from the versioned capture", () => {

@@ -1,0 +1,32 @@
+{
+  "capture": {
+    "source": "public WEB browse response, 2026-11-27",
+    "channelId": "REDACTED",
+    "sanitization": "Channel identifiers and user supplied text are redacted; renderer structure is retained."
+  },
+  "response": {
+    "header": {
+      "pageHeaderRenderer": {
+        "title": "CHANNEL_TITLE_REDACTED",
+        "channelId": "CHANNEL_ID_REDACTED",
+        "content": { "pageHeaderViewModel": { "title": { "content": "CHANNEL_TITLE_REDACTED" } } }
+      }
+    },
+    "metadata": {
+      "channelMetadataRenderer": {
+        "title": "CHANNEL_TITLE_REDACTED",
+        "description": "CHANNEL_DESCRIPTION_REDACTED",
+        "externalId": "CHANNEL_ID_REDACTED",
+        "vanityChannelUrl": "/@CHANNEL_REDACTED"
+      }
+    },
+    "contents": {
+      "twoColumnBrowseResultsRenderer": {
+        "tabs": [
+          { "tabRenderer": { "title": "VIDEOS_REDACTED", "selected": true } },
+          { "tabRenderer": { "title": "ABOUT_REDACTED", "selected": false } }
+        ]
+      }
+    }
+  }
+}

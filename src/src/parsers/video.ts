@@ -22,8 +22,8 @@ export function parseVideo(data: any) {
     description: video.shortDescription,
     channelId: video.channelId,
     author: video.author,
-    lengthSeconds: Number(video.lengthSeconds) || undefined,
-    viewCount: Number(video.viewCount) || undefined,
+    lengthSeconds: finiteNonNegativeNumber(video.lengthSeconds),
+    viewCount: finiteNonNegativeNumber(video.viewCount),
     isLive: Boolean(video.isLiveContent),
     thumbnails: video.thumbnail?.thumbnails ?? [],
     publishDate: micro.publishDate,
@@ -40,4 +40,10 @@ export function parseVideo(data: any) {
     },
     raw: data
   };
+}
+
+function finiteNonNegativeNumber(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
 }
