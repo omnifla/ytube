@@ -1,0 +1,21 @@
+{
+  "capturedAt": "2026-11-27",
+  "source": "Anonymous POST requests to https://www.youtube.com/youtubei/v1 using the live WEB bootstrap context",
+  "sanitized": true,
+  "credentials": "No cookies, authorization headers, visitor identifiers, or account data are stored.",
+  "observations": [
+    { "namespace": "browse", "endpoint": "browse", "payload": { "browseId": "UC_x5XG1OV2P6uZZ5FSM9Ttw" }, "httpStatus": 200, "responseTopLevelKeys": ["responseContext", "contents", "header", "metadata", "topbar", "microformat"] },
+    { "namespace": "channels", "endpoint": "browse", "payload": { "browseId": "UC_x5XG1OV2P6uZZ5FSM9Ttw" }, "httpStatus": 200, "responseTopLevelKeys": ["responseContext", "contents", "header", "metadata", "topbar", "microformat"] },
+    { "namespace": "playlists", "endpoint": "browse", "payload": { "browseId": "VLPLMC9KNkIncKtPzgY-5rmhvj7fax8fdxoj" }, "httpStatus": 200, "responseTopLevelKeys": ["responseContext", "contents", "header", "alerts", "metadata", "topbar", "microformat", "sidebar"] },
+    { "namespace": "subscriptions", "endpoint": "browse", "payload": { "browseId": "FEsubscriptions" }, "httpStatus": 200, "responseTopLevelKeys": ["responseContext", "contents", "header", "topbar", "onResponseReceivedActions", "observedStateTags"] },
+    { "namespace": "videos", "endpoint": "player", "payload": { "videoId": "M7lc1UVf-VE" }, "httpStatus": 200, "responseTopLevelKeys": ["responseContext", "playabilityStatus", "videoDetails"] },
+    { "namespace": "account.get", "endpoint": "account/accounts_list", "payload": {}, "httpStatus": 200, "responseTopLevelKeys": ["responseContext", "selectText"] },
+    { "namespace": "account.settings", "endpoint": "account/account_menu", "payload": {}, "httpStatus": 200, "responseTopLevelKeys": ["responseContext", "actions", "trackingParams"] },
+    { "namespace": "notifications", "endpoint": "notification/get_notification_menu", "payload": { "notificationsMenuRequestType": "NOTIFICATIONS_MENU_REQUEST_TYPE_INBOX" }, "httpStatus": 200, "responseTopLevelKeys": ["responseContext", "actions", "trackingParams"] }
+  ],
+  "authBehavior": {
+    "anonymous": "All listed requests returned HTTP 200 on capture; this does not imply access to private account data.",
+    "signedIn": "Unverified against a live signed-in account. Mocked tests verify SAPISIDHASH is attached to WEB requests when a cookie is configured.",
+    "unverifiedMethods": ["account.settings private menu contents", "notifications signed-in inbox contents", "subscriptions signed-in personalized feed contents", "browse continuations across live response variants"]
+  }
+}

@@ -50,9 +50,14 @@ function parseItems(data: any): MusicResponse {
       const second = columns[1];
       const third = columns[2];
       const bylineRuns = second?.runs ?? [];
-      const metadata = bylineRuns.map((run: any) => text(run)).filter(Boolean);
-      const artists = metadata.filter((_: string, index: number) => bylineRuns[index]?.navigationEndpoint?.browseEndpoint?.browseId?.startsWith("UC"));
-      const album = metadata.find((_: string, index: number) => bylineRuns[index]?.navigationEndpoint?.browseEndpoint?.browseId?.startsWith("MPRE"));
+      // Keep each text run paired with its browse endpoint while filtering. Filtering
+      // the text array first shifts indexes when a run has no text.
+      const metadata = bylineRuns.map((run: any) => ({
+        label: text(run),
+        browseId: run?.navigationEndpoint?.browseEndpoint?.browseId
+      })).filter((entry: any) => entry.label);
+      const artists = metadata.filter((entry: any) => entry.browseId?.startsWith("UC")).map((entry: any) => entry.label);
+      const album = metadata.find((entry: any) => entry.browseId?.startsWith("MPRE"))?.label;
       items.push({
         id: watch?.videoId,
         title: text(titleText),
@@ -91,5 +96,5 @@ function findRenderer(data: any, key: string): any {
 
 function text(value: any): string | undefined {
   if (typeof value === "string") return value;
-  return value?.simpleText ?? (value?.runs?.map((run: any) => run.text ?? "").join("") || undefined);
+  return value?.simpleText ?? value?.text ?? (value?.runs?.map((run: any) => run.text ?? "").join("") || undefined);
 }

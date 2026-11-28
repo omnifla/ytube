@@ -1,1 +1,2 @@
-export interface SubscriptionsHelper { get(options?: Record<string, unknown>): Promise<any>; feed(options?: Record<string, unknown>): Promise<any>; }
+import type { RawResponse } from "../models.js";
+export interface SubscriptionsHelper { get(options?: Record<string, unknown>): Promise<RawResponse>; feed(options?: Record<string, unknown>): Promise<RawResponse>; }

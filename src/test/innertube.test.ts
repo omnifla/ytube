@@ -14,7 +14,7 @@ describe("InnerTube transport", () => {
       });
     };
     const client = new Innertube({ apiKey: "test-key", fetch: fakeFetch });
-    const result = await client.request("search", { query: "cats" });
+    const result = await client.request<{ ok: boolean }>("search", { query: "cats" });
     expect(result.ok).toBe(true);
     expect(requestUrl).toContain("youtubei/v1/search");
     expect(requestUrl).toContain("key=test-key");

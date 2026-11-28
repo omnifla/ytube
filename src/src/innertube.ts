@@ -142,7 +142,7 @@ export default class Innertube {
     if (!this.apiKey) throw new InnertubeError("YouTube did not expose INNERTUBE_API_KEY in its bootstrap config", response.status, "/");
   }
 
-  async request<T = any>(endpoint: string, payload: Record<string, unknown> = {}, options: RequestOptions = {}): Promise<T> {
+  async request<T = unknown>(endpoint: string, payload: Record<string, unknown> = {}, options: RequestOptions = {}): Promise<T> {
     const { client: override, ...rest } = options;
     if (override) {
       const name = typeof override === "string" ? clients[override].name : override.name;
