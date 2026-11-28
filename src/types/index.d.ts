@@ -11,7 +11,7 @@ import type { StudioHelper } from "./helpers/studio.js";
 import type { SubscriptionsHelper } from "./helpers/subscriptions.js";
 import type { VideosHelper } from "./helpers/videos.js";
 import type { Thumbnail } from "./models.js";
-export type { Thumbnail, Video, Channel, SearchResult, SearchResponse, Comment, CommentsResponse, RawResponse, MusicItem, MusicResponse, MusicPlaylist } from "./models.js";
+export type { Thumbnail, Video, VideoStream, VideoPlayback, Channel, SearchResult, SearchResponse, Comment, CommentsResponse, RawResponse, MusicItem, MusicResponse, MusicPlaylist } from "./models.js";
 export type ClientName = "web" | "webRemix" | "android" | "ios" | "tv";
 export interface ClientProfile { name: string; clientName: string; clientVersion: string; userAgent: string; clientId?: string; apiKey?: string; baseURL?: string; bootstrap?: boolean; clientFields?: Record<string, unknown>; platform?: string; osName?: string; osVersion?: string; deviceMake?: string; deviceModel?: string; hl?: string; gl?: string; }
 export interface InnertubeOptions { client?: ClientName | ClientProfile; fetch?: typeof fetch; cookie?: string; apiKey?: string; baseURL?: string; hl?: string; gl?: string; timeout?: number; authUser?: number; }
@@ -53,7 +53,3 @@ export { YouTubeOAuth };
 export declare function sapisidHash(cookie: string, origin: string, now?: number): string | undefined;
 export type { InnertubeOptions, RequestOptions, ClientName, ClientProfile };
 export type { SessionData };
-
-
-
-

@@ -89,6 +89,22 @@ describe("response parsers", () => {
     expect(parseVideo(fixture(metadata.response))).toMatchObject({ id: "fixture_android_video", author: "Fixture channel", lengthSeconds: 201, viewCount: 12345 });
   });
 
+  test("normalizes direct streams and labels ciphered or token-gated formats without decoding", () => {
+    const metadata = manifest.fixtures.find((entry: any) => entry.id === "web-player");
+    expect(metadata).toMatchObject({ endpoint: "player", client: "WEB" });
+    const parsed = parseVideo(fixture(metadata.response));
+    expect(parsed.streams).toHaveLength(3);
+    expect(parsed.streams[0]).toMatchObject({ itag: 18, delivery: "direct", url: "https://example.invalid/video?itag=18", width: 640, height: 360, requiresDeciphering: false });
+    expect(parsed.streams[1]).toMatchObject({ itag: 137, delivery: "ciphered", requiresDeciphering: true, url: undefined });
+    expect(parsed.streams[2]).toMatchObject({ itag: 140, delivery: "direct", requiresPoToken: true });
+    expect(parsed.playback).toMatchObject({ status: "OK", hasHlsManifest: true, unsupported: false });
+  });
+
+  test("reports no returned playback formats as unsupported", () => {
+    expect(parseVideo({ playabilityStatus: { status: "ERROR", reason: "Playback unavailable" } }).playback)
+      .toMatchObject({ status: "ERROR", unsupported: true, unsupportedReason: "Playback unavailable" });
+  });
+
   test("fixture corpus contains no credential or personal-data fields", () => {
     const forbidden = /^(cookie|authorization|visitorData|email|phoneNumber|sessionToken|accessToken|refreshToken)$/i;
     for (const entry of manifest.fixtures) {
