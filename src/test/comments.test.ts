@@ -6,6 +6,16 @@ import { join } from "node:path";
 const fixtureDir = join(import.meta.dir, "fixtures", "innertube", "v1");
 
 describe("experimental comments response parsing", () => {
+  test("preserves the update token and represents fixture edge cases", () => {
+    const fixture = JSON.parse(readFileSync(join(fixtureDir, "comments-edge-contract.json"), "utf8"));
+    expect(fixture.capture).toMatchObject({ sanitized: true, experimental: true });
+    expect(parseComments(fixture.empty)).toMatchObject({ items: [], continuation: null });
+    expect(parseComments(fixture.ended)).toMatchObject({ items: [], continuation: null, total: "0 comments" });
+    expect(parseComments(fixture.disabled)).toMatchObject({ items: [], continuation: null });
+    expect(fixture.unavailable.error.code).toBe(403);
+    expect(parseComments(fixture.updateToken).continuation).toBe("UPDATE_TOKEN_REDACTED");
+  });
+
   test("parses sanitized live entity-backed comment and continuation", () => {
     const fixture = JSON.parse(readFileSync(join(fixtureDir, "comments-live-sanitized.json"), "utf8"));
     const manifest = JSON.parse(readFileSync(join(fixtureDir, "manifest.json"), "utf8"));

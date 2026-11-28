@@ -12,6 +12,27 @@ function recorder() {
 }
 
 describe("core namespace endpoint contracts", () => {
+  test("Studio dashboard uses the experimental FEstudio browse endpoint", async () => {
+    const contract = await import("./fixtures/innertube/v1/studio-dashboard-contract.json");
+    expect(contract.default.capture).toMatchObject({ sanitized: true, experimental: true });
+    const { calls, fetcher } = recorder();
+    await ((new YouTube({ apiKey: "fixture-key", fetch: fetcher }) as any).studio.getDashboard());
+    expect(new URL(calls[0].url).pathname).toBe("/youtubei/v1/browse");
+    expect(calls[0].body.browseId).toBe("FEstudio");
+  });
+
+  test("Studio and live-chat edge fixtures retain empty, ended, disabled, and unavailable shapes", async () => {
+    const studio = (await import("./fixtures/innertube/v1/studio-dashboard-contract.json")).default;
+    const chat = (await import("./fixtures/innertube/v1/live-chat-contract.json")).default;
+    expect(studio.empty.contents.twoColumnBrowseResultsRenderer.tabs).toEqual([]);
+    expect(studio.disabled.contents.messageRenderer.text.simpleText).toBe("Studio unavailable");
+    expect(studio.unavailable.error.code).toBe(403);
+    expect(chat.active.continuationContents.liveChatContinuation.continuations[0].invalidationContinuationData.continuation).toBe("TOKEN_REDACTED");
+    expect(chat.ended.continuationContents.liveChatContinuation.continuations).toEqual([]);
+    expect(chat.disabled.playabilityStatus.status).toBe("LIVE_STREAM_OFFLINE");
+    expect(chat.unavailable.error.code).toBe(403);
+  });
+
   test("live fixture records sanitized endpoint and payload observations", () => {
     expect(live.sanitized).toBe(true);
     expect(live.observations.map(({ namespace }) => namespace)).toEqual([

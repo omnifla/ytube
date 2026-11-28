@@ -1,0 +1,8 @@
+{
+  "capture": { "source": "synthetic contract fixtures; edge responses not live-probed", "sanitized": true, "experimental": true },
+  "empty": { "onResponseReceivedEndpoints": [{ "reloadContinuationItemsCommand": { "continuationItems": [] } }] },
+  "ended": { "onResponseReceivedEndpoints": [{ "reloadContinuationItemsCommand": { "continuationItems": [{ "commentsHeaderRenderer": { "countText": { "simpleText": "0 comments" } } }] } }] },
+  "disabled": { "contents": { "twoColumnWatchNextResults": { "results": { "results": { "contents": [] } } } } },
+  "unavailable": { "error": { "code": 403, "message": "COMMENTS_DISABLED" } },
+  "updateToken": { "onResponseReceivedEndpoints": [{ "appendContinuationItemsAction": { "continuationItems": [{ "continuationItemRenderer": { "continuationEndpoint": { "continuationCommand": { "token": "UPDATE_TOKEN_REDACTED" } } } }] } }] }
+}

@@ -1,0 +1,7 @@
+{
+  "capture": { "source": "synthetic contract fixtures; live chat not probed in this environment", "sanitized": true, "experimental": true },
+  "active": { "continuationContents": { "liveChatContinuation": { "continuations": [{ "invalidationContinuationData": { "continuation": "TOKEN_REDACTED", "timeoutMs": 1000 } }], "actions": [] } } },
+  "ended": { "continuationContents": { "liveChatContinuation": { "continuations": [], "actions": [] } } },
+  "disabled": { "playabilityStatus": { "status": "LIVE_STREAM_OFFLINE" } },
+  "unavailable": { "error": { "code": 403, "message": "UNAVAILABLE" } }
+}

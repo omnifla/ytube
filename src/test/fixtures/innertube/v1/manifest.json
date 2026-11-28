@@ -3,6 +3,9 @@
   "fixtures": [
     { "id": "web-channel", "endpoint": "browse", "client": "WEB", "clientVersion": "2.20261120.01.00", "capturedAt": "2026-11-27", "response": "web-channel-sanitized.json" },
     { "id": "web-comments", "endpoint": "next", "client": "WEB", "capturedAt": "2026-11-27", "response": "comments-live-sanitized.json" },
+    { "id": "studio-dashboard-shape", "endpoint": "browse", "client": "WEB", "capturedAt": "2026-11-28", "response": "studio-dashboard-contract.json", "experimental": true },
+    { "id": "live-chat-shapes", "endpoint": "live_chat/get_live_chat", "client": "WEB", "capturedAt": "2026-11-28", "response": "live-chat-contract.json", "experimental": true },
+    { "id": "comments-edge-shapes", "endpoint": "next", "client": "WEB", "capturedAt": "2026-11-28", "response": "comments-edge-contract.json", "experimental": true },
     { "id": "web-search", "endpoint": "search", "client": "WEB", "clientVersion": "2.20261120.01.00", "capturedAt": "2026-11-27", "response": "web-search.json" },
     { "id": "web-remix-search", "endpoint": "search", "client": "WEB_REMIX", "clientVersion": "1.20261124.13.00", "capturedAt": "2026-11-27", "response": "web-remix-search.json" },
     { "id": "android-player", "endpoint": "player", "client": "ANDROID", "clientVersion": "20.10.38", "capturedAt": "2026-11-27", "response": "android-player.json" },

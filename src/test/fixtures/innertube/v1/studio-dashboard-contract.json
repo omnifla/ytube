@@ -1,0 +1,7 @@
+{
+  "capture": { "source": "synthetic contract fixture; live Studio capture not available", "sanitized": true, "experimental": true },
+  "response": { "contents": { "twoColumnBrowseResultsRenderer": { "tabs": [] } } },
+  "empty": { "contents": { "twoColumnBrowseResultsRenderer": { "tabs": [] } } },
+  "disabled": { "contents": { "twoColumnBrowseResultsRenderer": { "tabs": [] }, "messageRenderer": { "text": { "simpleText": "Studio unavailable" } } } },
+  "unavailable": { "error": { "code": 403, "message": "PERMISSION_DENIED" } }
+}

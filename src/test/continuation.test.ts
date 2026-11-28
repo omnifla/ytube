@@ -2,6 +2,19 @@ import { describe, expect, test } from "bun:test";
 import YouTube, { InnertubeError } from "../src/index.ts";
 
 describe("continuation helpers", () => {
+  test("uses sanitized live-chat and comments tokens on their endpoint contracts", async () => {
+    const yt = new YouTube({ apiKey: "test", fetch: (async () => new Response("{}")) as any });
+    const api = yt as any;
+    const calls: { endpoint: string; payload: any }[] = [];
+    yt.innertube.request = (async (endpoint: string, payload: any) => { calls.push({ endpoint, payload }); return {}; }) as any;
+    await api.live.chatContinuation("TOKEN_REDACTED");
+    await api.comments.continuation("UPDATE_TOKEN_REDACTED");
+    expect(calls).toEqual([
+      { endpoint: "live_chat/get_live_chat", payload: { continuation: "TOKEN_REDACTED" } },
+      { endpoint: "next", payload: { continuation: "UPDATE_TOKEN_REDACTED" } }
+    ]);
+  });
+
   test("uses the matching endpoint and token for every continuation method", async () => {
     const yt = new YouTube({ apiKey: "test", fetch: (async () => new Response("{}")) as any });
     const api = yt as any;
