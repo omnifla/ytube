@@ -1,7 +1,7 @@
 export function parseVideo(data: any) {
   const player = data?.playerResponse ?? data;
-  const video = player?.videoDetails ?? {};
-  const micro = player?.microformat?.playerMicroformatRenderer ?? {};
+  const video = player?.videoDetails ?? data?.videoDetails ?? {};
+  const micro = player?.microformat?.playerMicroformatRenderer ?? data?.microformat?.playerMicroformatRenderer ?? {};
   const streaming = player?.streamingData ?? {};
   const formats = [...(streaming.formats ?? []), ...(streaming.adaptiveFormats ?? [])];
   const streams = formats.map((format: any) => ({
