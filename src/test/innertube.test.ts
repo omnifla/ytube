@@ -23,28 +23,31 @@ describe("InnerTube transport", () => {
   });
 
   test("preserves status, endpoint, and parsed API error response", async () => {
-    const body = { error: { code: 403, message: "Forbidden" } };
+    const body = { error: { code: 403, message: "Forbidden", details: [{ message: "nested server text", retryable: false }] }, echoedApiKey: "test-key" };
     const client = new Innertube({ apiKey: "test-key", fetch: (async () => new Response(JSON.stringify(body), { status: 403 })) as any });
-    await expect(client.request("browse")).rejects.toMatchObject({ status: 403, endpoint: "browse", response: { error: { code: 403 } } });
+    await expect(client.request("browse")).rejects.toMatchObject({
+      status: 403,
+      endpoint: "browse",
+      response: { error: { code: 403, details: [{ retryable: false }] }, echoedApiKey: "[redacted]" }
+    });
   });
 
   test("recognizes YouTube playability errors in successful HTTP responses", async () => {
     const body = { playabilityStatus: { status: "ERROR", reason: "Unavailable" } };
     const client = new Innertube({ apiKey: "test-key", fetch: (async () => new Response(JSON.stringify(body), { status: 200 })) as any });
-    await expect(client.request("player")).rejects.toMatchObject({ status: 200, endpoint: "player", response: body });
+    await expect(client.request("player")).rejects.toMatchObject({ status: 200, endpoint: "player", response: { playabilityStatus: { status: "ERROR" } } });
   });
 
-  test.each([
-    [200, "", null],
-    [502, "not-json", null]
-  ])("reports invalid/empty body metadata (%s)", async (status, body, response) => {
-    const client = new Innertube({ apiKey: "test-key", fetch: (async () => new Response(body as string, { status: status as number })) as any });
-    try { await client.request("player"); throw new Error("expected request to reject"); }
-    catch (error) {
-      expect(error).toBeInstanceOf(InnertubeError);
-      expect(error).toMatchObject({ status, endpoint: "player", response });
-    }
-  });
+  for (const [status, body] of [[200, ""], [502, "not-json"]] as const) {
+    test(`reports invalid/empty body metadata (${status})`, async () => {
+      const client = new Innertube({ apiKey: "test-key", fetch: (async () => new Response(body, { status })) as any });
+      try { await client.request("player"); throw new Error("expected request to reject"); }
+      catch (error) {
+        expect(error).toBeInstanceOf(InnertubeError);
+        expect(error).toMatchObject({ status, endpoint: "player", response: null });
+      }
+    });
+  }
 
   test("captures bootstrap failures and missing keys with bootstrap metadata", async () => {
     const failed = new Innertube({ fetch: (async () => new Response("unavailable", { status: 503 })) as any });

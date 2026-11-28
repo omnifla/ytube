@@ -188,22 +188,26 @@ export default class Innertube {
       throw new InnertubeError(`InnerTube ${endpoint} returned invalid JSON`, response.status, endpoint, null);
     }
     if (!response.ok || data?.error || data?.playabilityStatus?.status === "ERROR") {
-      throw new InnertubeError(`InnerTube ${endpoint} failed (${response.status})`, response.status, endpoint, safeErrorResponse(data));
+      throw new InnertubeError(`InnerTube ${endpoint} failed (${response.status})`, response.status, endpoint, safeErrorResponse(data, [this.cookie, this.apiKey, authorization]));
     }
     return data as T;
   }
 }
 
-function safeErrorResponse(data: unknown): unknown {
-  if (!data || typeof data !== "object" || Array.isArray(data)) return data;
-  const copy = { ...(data as Record<string, unknown>) };
-  const error = copy.error;
-  if (error && typeof error === "object" && !Array.isArray(error)) {
-    const safeError = { ...(error as Record<string, unknown>) };
-    delete safeError.message;
-    copy.error = safeError;
-  }
-  return copy;
+function safeErrorResponse(data: unknown, secrets: Array<string | undefined>): unknown {
+  const sensitiveValues = secrets.filter((value): value is string => Boolean(value));
+  const redact = (value: unknown): unknown => {
+    if (typeof value === "string") {
+      return sensitiveValues.reduce((safe, secret) => safe.split(secret).join("[redacted]"), value);
+    }
+    if (Array.isArray(value)) return value.map(redact);
+    if (!value || typeof value !== "object") return value;
+    return Object.fromEntries(Object.entries(value).flatMap(([key, nested]) => {
+      if (/^(message|reason|description|authorization|cookie|api[-_]?key|access[-_]?token|refresh[-_]?token|visitor[-_]?data)$/i.test(key)) return [];
+      return [[key, redact(nested)]];
+    }));
+  };
+  return redact(data);
 }
 
 function combineSignals(signal: AbortSignal | undefined, timeout: number): AbortSignal {
