@@ -23,12 +23,21 @@ describe("InnerTube transport", () => {
   });
 
   test("preserves status, endpoint, and parsed API error response", async () => {
-    const body = { error: { code: 403, message: "Forbidden", details: [{ message: "nested server text", retryable: false }] }, echoedApiKey: "test-key" };
+    const body = { error: { code: 403, message: "Forbidden", errors: [{ message: "nested server text", retryable: false }] }, echoedApiKey: "test-key" };
     const client = new Innertube({ apiKey: "test-key", fetch: (async () => new Response(JSON.stringify(body), { status: 403 })) as any });
     await expect(client.request("browse")).rejects.toMatchObject({
       status: 403,
       endpoint: "browse",
-      response: { error: { code: 403, details: [{ retryable: false }] }, echoedApiKey: "[redacted]" }
+      response: { error: { code: 403, errors: [{ retryable: false }] }, echoedApiKey: "[redacted]" }
+    });
+  });
+
+  test("redacts string-valued server errors", async () => {
+    const client = new Innertube({ apiKey: "test-key", fetch: (async () => new Response(JSON.stringify({ error: "rejected by upstream" }), { status: 403 })) as any });
+    await expect(client.request("browse")).rejects.toMatchObject({
+      status: 403,
+      endpoint: "browse",
+      response: { error: "[redacted]" }
     });
   });
 

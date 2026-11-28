@@ -204,6 +204,7 @@ function safeErrorResponse(data: unknown, secrets: Array<string | undefined>): u
     if (!value || typeof value !== "object") return value;
     return Object.fromEntries(Object.entries(value).flatMap(([key, nested]) => {
       if (/^(message|reason|description|authorization|cookie|api[-_]?key|access[-_]?token|refresh[-_]?token|visitor[-_]?data)$/i.test(key)) return [];
+      if (/^error$/i.test(key) && typeof nested === "string") return [[key, "[redacted]"]];
       return [[key, redact(nested)]];
     }));
   };
