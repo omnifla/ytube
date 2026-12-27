@@ -1,5 +1,5 @@
-import type YouTube from "ytube";
-import type { Comment, InnertubeOptions, SessionData, Video } from "ytube";
+import type YouTube from "@omnifla/ytube";
+import type { Comment, InnertubeOptions, SessionData, Video } from "@omnifla/ytube";
 
 const options: InnertubeOptions = { client: "web", timeout: 5_000 };
 declare const youtube: YouTube;

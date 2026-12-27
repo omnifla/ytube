@@ -9,6 +9,10 @@ export async function continueSearch(continuation: string) {
   return requestContinuation(this.innertube, "search", continuation, parseMusicSearch, { client: "webRemix" });
 }
 
+export async function continuePlaylist(continuation: string) {
+  return requestContinuation(this.innertube, "browse", continuation, parseMusicPlaylist, { client: "webRemix" });
+}
+
 export async function getPlaylist(playlistId: string) {
   const id = playlistId.startsWith("VL") ? playlistId : `VL${playlistId}`;
   return parseMusicPlaylist(await this.innertube.request("browse", { browseId: id }, { client: "webRemix" }));

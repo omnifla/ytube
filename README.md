@@ -17,11 +17,11 @@ InnerTube is undocumented and can change without notice, so endpoints and respon
 ## Quick start
 
 ```sh
-bun add ytube
+bun add @omnifla/ytube
 ```
 
 ```ts
-import YouTube from "ytube";
+import YouTube from "@omnifla/ytube";
 
 const youtube = new YouTube();
 

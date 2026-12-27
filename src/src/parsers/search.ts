@@ -2,7 +2,8 @@ export interface SearchResult { type: "video" | "channel" | "playlist" | "unknow
 
 export function parseSearch(data: any): { items: SearchResult[]; continuation: string | null; raw: any } {
   const contents = data?.contents?.twoColumnSearchResultsRenderer?.primaryContents?.sectionListRenderer?.contents
-    ?? data?.contents?.sectionListRenderer?.contents ?? [];
+    ?? data?.contents?.sectionListRenderer?.contents
+    ?? data?.onResponseReceivedCommands ?? []; // later pages
   const items: SearchResult[] = [];
   let continuation: string | null = null;
   const visit = (node: any) => {
@@ -16,6 +17,9 @@ export function parseSearch(data: any): { items: SearchResult[]; continuation: s
     } else if (node.playlistRenderer) {
       const p = node.playlistRenderer;
       items.push({ type: "playlist", id: p.playlistId, title: runs(p.title), url: p.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url, thumbnails: p.thumbnails?.[0]?.thumbnails, raw: p });
+    } else if (/_(PLAYLIST|PODCAST)$/.test(node.lockupViewModel?.contentType)) {
+      const l = node.lockupViewModel;
+      items.push({ type: "playlist", id: l.contentId, title: l.metadata?.lockupMetadataViewModel?.title?.content, url: l.contentId ? `/playlist?list=${l.contentId}` : undefined, thumbnails: l.contentImage?.collectionThumbnailViewModel?.primaryThumbnail?.thumbnailViewModel?.image?.sources, raw: l });
     }
     if (node.continuationItemRenderer?.continuationEndpoint?.continuationCommand?.token) continuation = node.continuationItemRenderer.continuationEndpoint.continuationCommand.token;
     for (const [key, value] of Object.entries(node)) if (key !== "videoRenderer" && key !== "channelRenderer" && key !== "playlistRenderer" && value && typeof value === "object") {

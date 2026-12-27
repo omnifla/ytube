@@ -25,12 +25,19 @@ export function parseMusicSearch(data: any): MusicResponse {
   return parseItems(data);
 }
 
+// Reads the first page of a playlist and its later pages.
 export function parseMusicPlaylist(data: any): MusicPlaylist {
   const shelf = findRenderer(data, "musicPlaylistShelfRenderer");
-  const header = findRenderer(data, "musicDetailHeaderRenderer") ?? findRenderer(data, "musicEditablePlaylistDetailHeaderRenderer");
-  const title = text(header?.title ?? shelf?.header?.musicSideAlignedItemRenderer?.title);
-  const author = text(header?.subtitle ?? header?.straplineTextOne ?? shelf?.header?.musicSideAlignedItemRenderer?.subtitle);
-  return { ...parseItems(data), id: shelf?.playlistId, title, author };
+  const header = findRenderer(data, "musicResponsiveHeaderRenderer");
+  const oldHeader = findRenderer(data, "musicDetailHeaderRenderer") ?? findRenderer(data, "musicEditablePlaylistDetailHeaderRenderer");
+  const title = text(header?.title ?? oldHeader?.title ?? shelf?.header?.musicSideAlignedItemRenderer?.title);
+  const author = text(header?.facepile?.avatarStackViewModel?.text?.content ?? header?.straplineTextOne
+    ?? oldHeader?.subtitle ?? oldHeader?.straplineTextOne ?? shelf?.header?.musicSideAlignedItemRenderer?.subtitle);
+  // Only the track list counts: the rest of the page holds related playlists with their own tokens.
+  const tracks = shelf?.contents ?? data?.onResponseReceivedActions?.[0]?.appendContinuationItemsAction?.continuationItems;
+  const continuation = tracks?.at(-1)?.continuationItemRenderer?.continuationEndpoint?.continuationCommand?.token
+    ?? shelf?.continuations?.[0]?.nextContinuationData?.continuation ?? null;
+  return { ...parseItems(tracks ?? data), continuation, raw: data, id: shelf?.playlistId, title, author };
 }
 
 function parseItems(data: any): MusicResponse {
@@ -48,8 +55,12 @@ function parseItems(data: any): MusicResponse {
       const watch = titleRun?.navigationEndpoint?.watchEndpoint
         ?? renderer.overlay?.musicItemThumbnailOverlayRenderer?.content?.musicPlayButtonRenderer?.playNavigationEndpoint?.watchEndpoint;
       const second = columns[1];
-      const third = columns[2];
-      const bylineRuns = second?.runs ?? [];
+      const bylineRuns = [...(second?.runs ?? []), ...(columns[2]?.runs ?? [])]; // playlists put the album third
+      // Playlists keep the length in a fixed column, search results in the byline.
+      const fixed = renderer.fixedColumns?.map((column: any) => column.musicResponsiveListItemFixedColumnRenderer?.text) ?? [];
+      const duration = [...fixed, ...columns.slice(1)].flatMap((column: any) => column?.runs ?? [column])
+        .filter((run: any) => !run?.navigationEndpoint).map(text) // linked runs are names: there is an album called "4:44"
+        .find((value) => /^\d+(:\d{2})+$/.test(value ?? ""));
       // Keep each text run paired with its browse endpoint while filtering. Filtering
       // the text array first shifts indexes when a run has no text.
       const metadata = bylineRuns.map((run: any) => ({
@@ -63,7 +74,7 @@ function parseItems(data: any): MusicResponse {
         title: text(titleText),
         artists,
         album,
-        duration: text(third),
+        duration,
         thumbnails: renderer.thumbnail?.musicThumbnailRenderer?.thumbnail?.thumbnails ?? [],
         type: watch?.watchEndpointMusicSupportedConfigs?.watchEndpointMusicConfig?.musicVideoType ?? "unknown",
         raw: renderer
