@@ -58,7 +58,8 @@ function parseItems(data: any): MusicResponse {
       const bylineRuns = [...(second?.runs ?? []), ...(columns[2]?.runs ?? [])]; // playlists put the album third
       // Playlists keep the length in a fixed column, search results in the byline.
       const fixed = renderer.fixedColumns?.map((column: any) => column.musicResponsiveListItemFixedColumnRenderer?.text) ?? [];
-      const duration = [...fixed, ...columns.slice(1)].flatMap((column: any) => column?.runs ?? [column]).map(text)
+      const duration = [...fixed, ...columns.slice(1)].flatMap((column: any) => column?.runs ?? [column])
+        .filter((run: any) => !run?.navigationEndpoint).map(text) // linked runs are names: there is an album called "4:44"
         .find((value) => /^\d+(:\d{2})+$/.test(value ?? ""));
       // Keep each text run paired with its browse endpoint while filtering. Filtering
       // the text array first shifts indexes when a run has no text.

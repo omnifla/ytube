@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import YouTube from "../src/index.ts";
 import { parseComments } from "../src/parsers/comments.ts";
 import { parseSearch } from "../src/parsers/search.ts";
-import { parseMusicPlaylist } from "../src/parsers/music.ts";
+import { parseMusicPlaylist, parseMusicSearch } from "../src/parsers/music.ts";
 
 const next = (token: string) => ({ continuationItemRenderer: { continuationEndpoint: { continuationCommand: { token } } } });
 
@@ -56,6 +56,23 @@ describe("current music shapes", () => {
     });
     expect(playlist).toMatchObject({ id: "PL1", title: "Hits", author: "Someone", continuation: "page-2", items: [{ duration: "3:22" }] });
     expect(playlist.items).toHaveLength(1);
+  });
+
+  test("does not take an album named like a time as the track length", () => {
+    const album = { text: "4:44", navigationEndpoint: { browseEndpoint: { browseId: "MPRE1" } } };
+    const flex = (...runs: object[]) => ({ musicResponsiveListItemFlexColumnRenderer: { text: { runs } } });
+    const [item] = parseMusicSearch({ musicResponsiveListItemRenderer: { flexColumns: [flex({ text: "Kill Jay Z" }), flex(album, { text: "2:59" })] } }).items;
+    expect([item.album, item.duration]).toEqual(["4:44", "2:59"]);
+  });
+
+  test("videos.get does not mix two logins across its fallback", async () => {
+    let calls = 0;
+    const youtube = new YouTube({ apiKey: "key", cookie: "SAPISID=alice", fetch: (async () => {
+      if (++calls === 1) youtube.login("SAPISID=bob");
+      return Response.json({ playabilityStatus: { status: "UNPLAYABLE" } });
+    }) as unknown as typeof fetch });
+    await youtube.videos.get("v");
+    expect(calls).toBe(1);
   });
 
   test("reads a later playlist page", () => {

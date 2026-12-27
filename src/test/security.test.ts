@@ -112,6 +112,36 @@ describe("OAuth security", () => {
     expect(state.saved).toBeUndefined();
   });
 
+  test("a slow store load cannot overwrite refreshed tokens", async () => {
+    let saved: OAuthTokens | undefined = expired;
+    let loads = 0;
+    const client = new YouTubeOAuth({
+      clientId: "id", redirectUri: "http://127.0.0.1/callback", fetch: (async () => granted()) as unknown as typeof fetch,
+      tokenStore: {
+        async load() { const snapshot = saved; if (++loads === 2) await Bun.sleep(20); return snapshot; },
+        async save(tokens) { saved = tokens; },
+        async clear() { saved = undefined; }
+      }
+    });
+    expect(await Promise.all([client.getAccessToken(), client.getAccessToken()])).toEqual(["new", "new"]);
+  });
+
+  test("revokes while the token is still stored, and even if the store cannot clear it", async () => {
+    let storedAtRevoke: boolean | undefined;
+    const app = oauth(async () => { storedAtRevoke = Boolean(app.state.saved); return new Response(null); }, expired);
+    await app.client.logout();
+    expect(storedAtRevoke).toBe(true);
+
+    let revokes = 0;
+    const locked = new YouTubeOAuth({
+      clientId: "id", redirectUri: "http://127.0.0.1/callback", fetch: (async () => { revokes++; return new Response(null); }) as unknown as typeof fetch,
+      tokenStore: { async load() { return expired; }, async save() {}, async clear() { throw new Error("vault locked"); } }
+    });
+    await locked.restore();
+    await expect(locked.logout()).rejects.toThrow("vault locked");
+    expect(revokes).toBe(1);
+  });
+
   test("a new sign-in never inherits the previous account's refresh token", async () => {
     const { client, state } = oauth(async () => granted(), expired);
     await client.restore();

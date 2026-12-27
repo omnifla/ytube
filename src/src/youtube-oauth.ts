@@ -58,8 +58,10 @@ export class YouTubeOAuth {
   /** Restore saved credentials from the caller's secure store. */
   async restore(): Promise<boolean> {
     const epoch = this.epoch;
+    const before = this.tokens;
     const stored = await this.inOrder(() => this.options.tokenStore.load());
-    if (epoch !== this.epoch) return Boolean(this.tokens);
+    // A sign-out, sign-in or refresh that happened during the load is newer than what was loaded.
+    if (epoch !== this.epoch || this.tokens !== before) return Boolean(this.tokens);
     this.tokens = stored && isOAuthTokens(stored) ? { ...stored } : undefined;
     return Boolean(this.tokens);
   }
@@ -133,24 +135,27 @@ export class YouTubeOAuth {
     await this.acceptTokens({ ...result, refresh_token: result.refresh_token ?? refreshToken });
   }
 
-  /** Clear local credentials, then revoke them at Google. */
+  /** Revoke the refresh token at Google, then clear local credentials even if revocation fails. */
   async logout(): Promise<void> {
     const current = this.tokens;
     this.tokens = undefined;
     this.pending = undefined;
     this.refreshing = undefined;
     this.epoch++;
-    const tokens = await this.inOrder(async () => {
-      try { return current ?? await this.options.tokenStore.load(); }
-      finally { await this.options.tokenStore.clear(); }
+    // One queued step, so nothing reads the old token back while it is being revoked. The store keeps
+    // it until then, so an interrupted sign-out can be retried.
+    await this.inOrder(async () => {
+      try {
+        const tokens = current ?? await this.options.tokenStore.load();
+        const token = tokens?.refreshToken ?? tokens?.accessToken;
+        if (!token) return;
+        const response = await this.fetcher(REVOCATION_ENDPOINT, {
+          method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ token }), signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+        });
+        if (!response.ok) throw new OAuthHttpError("Google OAuth revocation failed", response.status);
+      } finally { await this.options.tokenStore.clear(); }
     });
-    const token = tokens?.refreshToken ?? tokens?.accessToken;
-    if (!token) return;
-    const response = await this.fetcher(REVOCATION_ENDPOINT, {
-      method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ token }), signal: AbortSignal.timeout(REQUEST_TIMEOUT)
-    });
-    if (!response.ok) throw new OAuthHttpError("Google OAuth revocation failed", response.status);
   }
 
   // Store reads and writes run one at a time, so a slow save cannot land after a sign-out.
