@@ -38,6 +38,7 @@ export function parseComments(data: any): CommentsResponse {
       const payload = view?.commentKey ? payloads.get(view.commentKey) : undefined;
       const shared = view?.sharedKey ? sharedPayloads.get(view.sharedKey) : undefined;
       if (!payload && !view) continue;
+      const replies = item?.commentThreadRenderer?.replies?.commentRepliesRenderer;
       items.push({
         id: payload?.properties?.commentId ?? view.commentId,
         text: payload?.properties?.content?.content ?? shared?.comment?.content?.content,
@@ -47,7 +48,7 @@ export function parseComments(data: any): CommentsResponse {
         likes: payload?.toolbar?.likeCountNotliked ?? shared?.toolbar?.likeCountNotliked,
         replyCount: payload?.toolbar?.replyCount ?? shared?.toolbar?.replyCount,
         isReply: Number(payload?.properties?.replyLevel ?? shared?.properties?.replyLevel) > 0,
-        repliesContinuation: tokenOf(item?.commentThreadRenderer?.replies?.commentRepliesRenderer?.contents?.[0]?.continuationItemRenderer),
+        repliesContinuation: tokenOf((replies?.subThreads ?? replies?.contents)?.[0]?.continuationItemRenderer),
         raw: payload
       });
     }
@@ -56,7 +57,8 @@ export function parseComments(data: any): CommentsResponse {
 }
 
 function tokenOf(renderer: any): string | null {
-  return renderer?.continuationEndpoint?.continuationCommand?.token ?? null;
+  // "Show more replies" is a button; every other continuation is an endpoint.
+  return renderer?.continuationEndpoint?.continuationCommand?.token ?? renderer?.button?.buttonRenderer?.command?.continuationCommand?.token ?? null;
 }
 
 function text(value: any): string | undefined {

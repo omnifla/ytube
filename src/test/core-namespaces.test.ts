@@ -48,7 +48,7 @@ describe("core namespace endpoint contracts", () => {
     await yt.channels.getRaw("UC_x5XG1OV2P6uZZ5FSM9Ttw");
     await yt.playlists.get("PLMC9KNkIncKtPzgY-5rmhvj7fax8fdxoj");
     await yt.subscriptions.get();
-    await yt.videos.getRaw("M7lc1UVf-VE");
+    await yt.videos.getRaw("M7lc1UVf-VE", { client: "web" });
     await yt.account.get();
     await yt.account.settings();
     await yt.notifications.get();
