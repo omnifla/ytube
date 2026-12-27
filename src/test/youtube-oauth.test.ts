@@ -53,15 +53,18 @@ describe("official YouTube Data API OAuth", () => {
 
   test("logout revokes remotely and clears local storage", async () => {
     let revoked = "";
-    const app = setup((async (input: RequestInfo | URL) => {
+    let body = "";
+    const app = setup((async (input: RequestInfo | URL, init?: RequestInit) => {
       revoked = String(input);
+      body = String(init?.body);
       return new Response(null, { status: 200 });
     }) as unknown as typeof fetch);
     await app.store.save({ accessToken: "access", refreshToken: "refresh-secret", expiresAt: Date.now() + 1000, tokenType: "Bearer" });
     await app.oauth.restore();
     await app.oauth.logout();
     expect(revoked).toContain("oauth2.googleapis.com/revoke");
-    expect(revoked).toContain("refresh-secret");
+    expect(revoked).not.toContain("refresh-secret");
+    expect(body).toContain("refresh-secret");
     expect(app.saved).toBeUndefined();
     expect(app.clears).toBe(1);
     expect(app.oauth.authenticated).toBe(false);

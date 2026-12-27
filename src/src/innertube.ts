@@ -1,5 +1,5 @@
 import clients, { type ClientName, type ClientProfile } from "./clients.ts";
-import { sapisidHash } from "./auth.ts";
+import { parseCookie, sapisidHash } from "./auth.ts";
 
 export interface InnertubeOptions {
   client?: ClientName | ClientProfile;
@@ -39,7 +39,6 @@ function resolveClient(client?: ClientName | ClientProfile): ClientProfile {
 export default class Innertube {
   client: ClientProfile;
   fetcher: typeof fetch;
-  cookie?: string;
   apiKey?: string;
   baseURL: string = defaultBaseURL;
   visitorData?: string;
@@ -51,11 +50,13 @@ export default class Innertube {
   private hl?: string;
   private gl?: string;
   private forks = new Map<string, Innertube>();
+  private currentCookie?: string;
+  private generation = 0;
 
   constructor(options: InnertubeOptions = {}) {
     this.client = resolveClient(options.client);
     this.fetcher = options.fetch ?? fetch;
-    this.cookie = options.cookie;
+    this.currentCookie = options.cookie;
     this.timeout = options.timeout ?? 20_000;
     this.authUser = options.authUser ?? 0;
     this.baseOverride = options.baseURL;
@@ -65,7 +66,20 @@ export default class Innertube {
     this.apply(options.apiKey);
   }
 
+  get cookie(): string | undefined { return this.currentCookie; }
+
+  // Visitor data and ytcfg context identify whoever bootstrapped them, so they never outlive the cookie.
+  set cookie(value: string | undefined) {
+    if (value === this.currentCookie) return;
+    this.currentCookie = value;
+    this.generation++;
+    this.contextData = {};
+    this.visitorData = undefined;
+    for (const child of this.forks.values()) child.cookie = value;
+  }
+
   private apply(apiKey?: string): void {
+    this.generation++;
     if (this.hl) this.client.hl = this.hl;
     if (this.gl) this.client.gl = this.gl;
     this.apiKey = apiKey ?? this.configuredApiKey ?? this.client.apiKey;
@@ -116,6 +130,7 @@ export default class Innertube {
 
   async refresh(signal?: AbortSignal): Promise<void> {
     if (this.client.bootstrap === false) return;
+    const generation = this.generation;
     const requestSignal = combineSignals(signal, this.timeout);
     let response: Response;
     let html: string;
@@ -128,6 +143,8 @@ export default class Innertube {
     } catch (cause) {
       throw transportError("YouTube bootstrap", "/", cause, requestSignal);
     }
+    // The cookie or client changed while this was in flight: drop the result and start over.
+    if (generation !== this.generation) return this.refresh(signal);
     if (!response.ok) {
       throw new InnertubeError(`YouTube bootstrap failed (${response.status})`, response.status, "/", null);
     }
@@ -156,6 +173,10 @@ export default class Innertube {
     url.searchParams.set("key", this.apiKey);
     url.searchParams.set("prettyPrint", "false");
     for (const [key, value] of Object.entries(options.query ?? {})) url.searchParams.set(key, value);
+    const youtubeHost = url.protocol === "https:" && /(^|\.)youtube\.com$/.test(url.hostname);
+    if (this.cookie && !youtubeHost && url.origin !== new URL(this.baseURL).origin) {
+      throw new InnertubeError(`Refusing to send the session cookie to ${url.origin}`, 0, endpoint);
+    }
     const authorization = webFamily && this.cookie ? sapisidHash(this.cookie, requestBase) : undefined;
     const headers: Record<string, string> = {
       "content-type": "application/json",
@@ -188,7 +209,12 @@ export default class Innertube {
       throw new InnertubeError(`InnerTube ${endpoint} returned invalid JSON`, response.status, endpoint, null);
     }
     if (!response.ok || data?.error || data?.playabilityStatus?.status === "ERROR") {
-      throw new InnertubeError(`InnerTube ${endpoint} failed (${response.status})`, response.status, endpoint, safeErrorResponse(data, [this.cookie, this.apiKey, authorization]));
+      throw new InnertubeError(`InnerTube ${endpoint} failed (${response.status})`, response.status, endpoint, safeErrorResponse(data, [
+        this.cookie, this.apiKey, authorization, this.visitorData,
+        // Single values get echoed too. Short ones (flags, locales) would mangle unrelated text.
+        ...Object.values(parseCookie(this.cookie ?? "")).filter((value) => value.length >= 8),
+        ...(authorization?.split(" ").filter((part) => part.includes("_")) ?? [])
+      ]));
     }
     return data as T;
   }
@@ -205,7 +231,7 @@ function safeErrorResponse(data: unknown, secrets: Array<string | undefined>): u
     return Object.fromEntries(Object.entries(value).flatMap(([key, nested]) => {
       if (/^(message|reason|description|authorization|cookie|api[-_]?key|access[-_]?token|refresh[-_]?token|visitor[-_]?data)$/i.test(key)) return [];
       if (/^error$/i.test(key) && typeof nested === "string") return [[key, "[redacted]"]];
-      return [[key, redact(nested)]];
+      return [[redact(key), redact(nested)]];
     }));
   };
   return redact(data);
