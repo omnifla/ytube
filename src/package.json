@@ -1,5 +1,5 @@
 {
-  "name": "ytube",
+  "name": "@omnifla/ytube",
   "version": "0.1.0",
   "description": "Unofficial YouTube InnerTube client",
   "keywords": [
@@ -23,13 +23,18 @@
       "import": "./src/index.ts"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
     "src",
+    "!src/scripts",
     "types",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
+    "prepack": "node -e \"for (const f of ['README.md', 'LICENSE']) require('fs').copyFileSync('../' + f, f)\"",
     "test": "bun test --isolate",
     "typecheck": "tsc --noEmit",
     "check": "bun run typecheck && bun test --isolate"

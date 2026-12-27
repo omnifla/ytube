@@ -1,4 +1,7 @@
 node_modules
+# copied from the repo root by prepack
+src/README.md
+src/LICENSE
 .env
 dist
 docs/.vitepress/cache
